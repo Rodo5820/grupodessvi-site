@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dessvi Control de Calidad</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Scroll suave */
+    html { scroll-behavior: smooth; }
+
+    body { font-family: Arial, sans-serif; }
+    header { background: #0a2a43; }
+    header a { color: #fff !important; }
+
+    .hero {
+      background-image: linear-gradient(rgba(10, 42, 67, 0.85), rgba(10, 42, 67, 0.85)),
+                        url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=1920&auto=format&fit=crop');
+      background-position: center;
+      background-size: cover;
+      color: white;
+      height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .hero h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #ff3e58;
+      text-transform: uppercase;
+    }
+    .hero h2 { font-size: 1.8rem; font-weight: 400; margin-top: 10px; color: #ffffff; }
+
+    .section-title { margin: 2rem 0; text-align: center; }
+    .footer { background: #0a2a43; color: white; padding: 1rem 0; }
+    .footer a { color: white; margin: 0 10px; font-size: 20px; }
+    .footer a:hover { color: #ffcc00; }
+
+    .logo-img { height: 110px; width: auto; }
+    @media (max-width: 992px) { .logo-img { height: 80px; } }
+    @media (max-width: 576px) { .logo-img { height: 60px; } }
+
+    .assoc-logo { max-width: 100%; height: 100px; object-fit: contain; margin: 10px auto; }
+    @media (max-width: 992px) { .assoc-logo { height: 80px; } }
+    @media (max-width: 576px) { .assoc-logo { height: 60px; } }
+
+    /* Separador sutil para asociaciones */
+    .assoc-separator {
+      width: 60%;
+      height: 1px;
+      background: #cccccc;
+      opacity: 0.4;
+      margin: 24px auto;
+    }
+
+    .client-logo { max-width: 100%; height: 80px; object-fit: contain; margin: 15px auto; }
+    @media (max-width: 992px) { .client-logo { height: 60px; } }
+    @media (max-width: 576px) { .client-logo { height: 50px; } }
+
+    .social-icons a { font-size: 28px; margin: 0 10px; color: #0a2a43; transition: 0.3s; }
+    .social-icons a:hover { color: #ff3e58; }
+
+    .contact-links a { text-decoration: none; color: inherit; }
+    .contact-links a:hover { text-decoration: underline; }
+
+    #asociaciones {
+      background: #f4f6f9;
+      border-top: 4px solid #ff3e58;
+      border-bottom: 4px solid #ff3e58;
+      padding: 50px 20px;
+    }
+    #asociaciones h2 { color: #0a2a43; font-weight: 700; }
+
+    /* ===== Botón flotante de WhatsApp ===== */
+    .whatsapp-float {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #25D366;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      z-index: 1050;
+      text-decoration: none;
+      transition: transform .15s ease, box-shadow .15s ease, opacity .2s ease;
+    }
+    .whatsapp-float:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.28);
+      color: #ffffff;
+    }
+    .whatsapp-float:active { transform: translateY(0); }
+    @media (max-width: 576px) {
+      .whatsapp-float { right: 14px; bottom: 14px; width: 52px; height: 52px; font-size: 26px; }
+    }
+
+    /* ===== Micro-animación de aparición (Asociaciones) ===== */
+    #asociaciones .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .6s ease, transform .6s ease;
+      transition-delay: var(--d, 0ms);
+      will-change: opacity, transform;
+    }
+    #asociaciones .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ===== Micro-animación de aparición (Clientes) ===== */
+    #clientes .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .6s ease, transform .6s ease;
+      transition-delay: var(--d, 0ms);
+      will-change: opacity, transform;
+    }
+    #clientes .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #asociaciones .reveal,
+      #clientes .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark container">
+      <a class="navbar-brand" href="#">
+        <img src="img/LOGOA.jpg" alt="Logo Dessvi" class="logo-img">
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>
+          <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+          <li class="nav-item"><a class="nav-link" href="#asociaciones">Asociaciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="#clientes">Clientes</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section id="inicio" class="hero">
+    <h1>Grupo Dessvi</h1>
+    <h2>Construcciones, Consultores y Control de Calidad</h2>
+    <a href="#nosotros" class="btn btn-light mt-4">Conócenos</a>
+  </section>
+
+  <!-- Nosotros -->
+  <section id="nosotros" class="container py-5">
+    <h2 class="section-title">Nosotros</h2>
+
+    <!-- Bloques corporativos -->
+    <div class="row text-center">
+      <div class="col-md-4">
+        <h4>Misión</h4>
+        <p>Cumplir con las expectativas de nuestros clientes, desempeñar nuestras actividades bajo los valores del grupo y fomentar el trabajo en equipo para lograr la satisfacción y el bienestar común.</p>
+      </div>
+      <div class="col-md-4">
+        <h4>Visión</h4>
+        <p>Establecerse como una empresa líder en el ramo, actuando siempre con imparcialidad y honestidad para incrementar nuestra participación en el mercado nacional.</p>
+      </div>
+      <div class="col-md-4">
+        <h4>Valores</h4>
+        <p>Son valores fundamentales y no negociables: la Honestidad, el Respeto, la Responsabilidad y la Confianza.</p>
+      </div>
+    </div>
+
+    <!-- Política / Objetivos / Cultura -->
+    <div class="mt-4">
+      <h4>Política de Calidad</h4>
+      <p>En GRUPO DESSVI nos comprometemos a cumplir con las expectativas de nuestros clientes teniendo en cuenta los aspectos legales y la normatividad correspondiente. Ofrecemos servicios de calidad mediante la confianza e imparcialidad operativa estipulada y detallada en la ISO-IEC-17025-2017, que nos permite implementar los procesos de mejora y eficacia en nuestro Sistema de Gestión.</p>
+
+      <h4>Objetivos de Política de Calidad</h4>
+      <ul>
+        <li>Satisfacción del cliente.</li>
+        <li>Capacitación continua del personal técnico.</li>
+      </ul>
+
+      <h4>Cultura Organizacional</h4>
+      <p>En Grupo Dessvi estamos comprometidos a mantener una cultura organizacional sana que vele por los intereses de nuestros clientes.</p>
+    </div>
+  </section>
+
+  <!-- Trabajamos para ti (estadísticas) -->
+  <section id="trabajamos" class="bg-light py-5">
+    <div class="container">
+      <h2 class="section-title">Trabajamos para ti</h2>
+      <p class="text-center">Desde la década de los 90 cubrimos las necesidades sociales en el ramo de la construcción para elevar la calidad de las obras desarrolladas por constructores que solicitan nuestros servicios.</p>
+      <div class="row text-center mt-4">
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5>Clientes</h5>
+            <p>50+</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5>Equipos</h5>
+            <p>80+</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5>Experiencia</h5>
+            <p>25+ años</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Servicios (resumen) -->
+  <section id="servicios" class="py-5">
+    <div class="container">
+      <h2 class="section-title">Servicios</h2>
+      <div class="row text-center">
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5>Construcciones</h5>
+            <p>Desarrollamos proyectos de construcción garantizando altos estándares de calidad.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5>Consultoría</h5>
+            <p>Brindamos asesoría técnica y profesional en el ramo de la construcción.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5>Control de Calidad</h5>
+            <p>Realizamos pruebas y análisis especializados para garantizar la calidad de las obras.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Control de calidad (detalle) -->
+  <section id="control-calidad" class="container py-5">
+    <h2 class="section-title">Control de calidad</h2>
+    <p>Somos una empresa de servicios técnicos de laboratorio dedicada al control y verificación de la calidad de los materiales para la construcción, garantizando resultados confiables, económicos y eficientes.</p>
+    <p>Nuestro campo de aplicación se lleva a cabo en las instalaciones del laboratorio central, donde se reciben las solicitudes de los clientes, se realizan los ensayos y se emiten los informes de resultados; mientras que en las obras siempre se cuenta con los equipos y el personal para desarrollar las pruebas solicitadas por el cliente.</p>
+    <p>Las pruebas que se realizan en el laboratorio central y en obra se ajustan a la normatividad vigente, independientemente si se encuentran o no incluidos en el alcance acreditado.</p>
+
+    <h4 class="mt-4">Políticas generales de laboratorio</h4>
+    <h6>Política de Imparcialidad</h6>
+    <p>La alta dirección y sus colaboradores están comprometidos con la imparcialidad para llevar a cabo las actividades descritas sin ofrecer trato preferencial a ningún cliente; de esta manera se evita el conflicto de interés y se garantiza la objetividad de nuestros resultados.</p>
+    <h6>Política de Confidencialidad</h6>
+    <p>Todo el personal de DESSVI está comprometido, sin excepción alguna, a no divulgar información otorgada por el cliente o generada por la empresa para el cliente, salvo que alguna autoridad lo solicite de forma legal.</p>
+    <p>El personal técnico solo realiza los ensayos cuando cuenta con la competencia avalada, con la finalidad de asegurar confianza, competencia, imparcialidad y juicio técnico.</p>
+
+    <h4 class="mt-4">Métodos acreditados (ejemplos)</h4>
+    <ul>
+      <li>NMX-C-083-ONNCCE-2014 — Resistencia a la compresión (cilindros de concreto)</li>
+      <li>NMX-C-109-ONNCCE-2013 — Cabeceo de especímenes cilíndricos y prismáticos</li>
+      <li>NMX-C-128-ONNCCE-2013 — Módulo de elasticidad estático y relación de Poisson</li>
+      <li>NMX-C-467-ONNCCE-2013 — Materiales para terracerías (métodos de muestreo)</li>
+      <li>NMX-C-416-ONNCCE-2003, cap. 15 — Compactación en el lugar</li>
+      <li>NMX-C-161-ONNCCE-2013 — Concreto fresco: muestreo</li>
+      <li>NMX-C-162-ONNCCE-2014 — Masa unitaria, rendimiento y aire (método gravimétrico)</li>
+      <li>NMX-C-156-ONNCCE-2010 — Revenimiento del concreto fresco</li>
+      <li>NMX-C-159-ONNCCE-2016 — Elaboración y curado de especímenes</li>
+      <li>NMX-C-475-ONNCCE-2013 — Contenido de agua por horno</li>
+      <li>NMX-C-458-ONNCCE-2013 — Preparación de muestras en laboratorio</li>
+      <li>NMX-C-476-ONNCCE-2013 — Compactación dinámica estándar y modificada</li>
+    </ul>
+  </section>
+
+  <!-- Consultores -->
+  <section id="consultores" class="bg-light py-5">
+    <div class="container">
+      <h2 class="section-title">Consultores</h2>
+      <p>Somos una empresa de servicios técnicos y administrativos que permite garantizar la inversión de nuestros clientes por medio del aseguramiento de la calidad de los estudios de ingeniería, arquitectura, dirección, supervisión y control de obras civiles.</p>
+      <p>El personal técnico y administrativo cuenta con amplia experiencia y capacitación constante. Pertenecemos a la asociación American Concrete Institute (A.C.I), Sección Centro y Sur de México.</p>
+      <h5 class="mt-3">Acreditaciones del personal (CDMX y Edo. de México)</h5>
+      <ul>
+        <li>Directores Responsables de Obra</li>
+        <li>Corresponsables en Diseño Urbano y Arquitectónico en Seguridad Estructural</li>
+        <li>Corresponsables en Instalaciones</li>
+      </ul>
+      <p>Contamos con equipo de alta tecnología para detectar con precisión fallas en estructuras de inmuebles provocadas por fenómenos naturales.</p>
+    </div>
+  </section>
+
+  <!-- Construcciones -->
+  <section id="construcciones" class="container py-5">
+    <h2 class="section-title">Construcciones</h2>
+    <p>Somos una empresa dedicada a:</p>
+    <ul>
+      <li>Elaboración de proyectos ejecutivos</li>
+      <li>Ejecución de obras civiles de edificación y urbanización</li>
+      <li>Ampliaciones, remodelaciones y mantenimiento de inmuebles</li>
+    </ul>
+    <p>Y elaboramos:</p>
+    <ul>
+      <li>Estudios de impacto ambiental</li>
+      <li>Programas de protección civil</li>
+      <li>Gestión de riesgos y trámites ante dependencias municipales, estatales y federales</li>
+    </ul>
+    <p>Operamos principalmente en la zona metropolitana y contamos con herramientas para evaluación estructural de inmuebles dañados, reforzamiento estructural y supervisión de su ejecución.</p>
+  </section>
+
+  <!-- Catálogo de servicios detallado -->
+  <section id="catalogo-servicios" class="bg-light py-5">
+    <div class="container">
+      <h2 class="section-title">Nuestros servicios</h2>
+
+      <h5>Materiales que ensayamos en laboratorio</h5>
+      <ul>
+        <li>Bloque y tabique</li>
+        <li>Mortero de albañilería</li>
+        <li>Concreto hidráulico</li>
+        <li>Terracerías, plataformas, sub-bases y bases</li>
+        <li>Pavimento de concreto asfáltico</li>
+        <li>Pavimento de concreto hidráulico</li>
+        <li>Acero de refuerzo</li>
+        <li>Inspección de soldaduras (líquidos penetrantes, radiografías y ultrasonidos)</li>
+        <li>Calificación de habilidad del soldador</li>
+        <li>Análisis fisicoquímico y bacteriológico del agua</li>
+      </ul>
+
+      <h5 class="mt-3">Servicios especiales</h5>
+      <ul>
+        <li>Extracción de núcleos de concreto</li>
+        <li>Detección de acero de refuerzo (Ferroscan)</li>
+        <li>Pruebas de carga</li>
+        <li>Pruebas esclerométricas</li>
+        <li>Pruebas de ultrasonidos en concreto</li>
+        <li>Estudio de mecánica de suelo</li>
+      </ul>
+
+      <h5 class="mt-3">Ejecución, supervisión y dirección de obras civiles</h5>
+      <ul>
+        <li>Visto bueno de seguridad de operación</li>
+        <li>Constancia de seguridad estructural</li>
+        <li>Dictámenes técnicos</li>
+      </ul>
+
+      <h5 class="mt-3">Otorgamiento de responsivas</h5>
+      <ul>
+        <li>Director Responsable de Obra (CDMX y Estado de México)</li>
+        <li>Corresponsable en Seguridad Estructural</li>
+        <li>Corresponsable en Diseño Urbano y Arquitectónico</li>
+        <li>Corresponsable en Instalaciones</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Asociaciones (texto arriba + imagen abajo + animación) -->
+  <section id="asociaciones" class="container py-5">
+    <h2 class="section-title">Asociaciones y Acreditaciones</h2>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+
+        <!-- 1 -->
+        <div class="text-center reveal" style="--d: 0ms;">
+          <p>✔ Asociación Nacional de Laboratorios Independientes al Servicio de la Construcción (ANALISEC A.C.) desde 1999.</p>
+          <img src="img/LOGO1.png" alt="ANALISEC A.C." class="assoc-logo">
+          <div class="assoc-separator"></div>
+        </div>
+
+        <!-- 2 -->
+        <div class="text-center reveal" style="--d: 120ms;">
+          <p>✔ Entidad Mexicana de Acreditación A.C. (ema) acreditación vigente desde 2009. <b>No. C-0018-005/09</b></p>
+          <img src="img/LOGO2.png" alt="Entidad Mexicana de Acreditación (ema)" class="assoc-logo">
+          <div class="assoc-separator"></div>
+        </div>
+
+        <!-- 3 -->
+        <div class="text-center reveal" style="--d: 240ms;">
+          <p>✔ American Concrete Institute A.C. (ACI Capítulo México) desde 1990.</p>
+          <img src="img/LOGO3.png" alt="American Concrete Institute A.C. (ACI Capítulo México)" class="assoc-logo">
+          <div class="assoc-separator"></div>
+        </div>
+
+        <!-- 4 -->
+        <div class="text-center reveal" style="--d: 360ms;">
+          <p>✔ Colegio de Arquitectos de México y Sociedad de Arquitectos Mexicana A.C. (CAM-SAM) desde 1989.</p>
+          <img src="img/LOGO4.png" alt="Colegio de Arquitectos de México y Sociedad de Arquitectos Mexicana A.C. (CAM-SAM)" class="assoc-logo">
+          <div class="assoc-separator"></div>
+        </div>
+
+        <!-- 5 -->
+        <div class="text-center reveal" style="--d: 480ms;">
+          <p>✔ Asociación Mexicana de Directores Responsable de Obra y Corresponsables A.C. (AMDROC) desde 2000.</p>
+          <img src="img/LOGO5.png" alt="Asociación Mexicana de Directores Responsable de Obra y Corresponsables A.C. (AMDROC)" class="assoc-logo">
+          <div class="assoc-separator"></div>
+        </div>
+
+        <!-- 6 -->
+        <div class="text-center reveal" style="--d: 600ms;">
+          <p>✔ Arquitectos Directores Responsables de Obra, Corresponsables y Peritos en Desarrollo Urbano del Distrito Federal, A.C. (ADOC) desde 1990.</p>
+          <img src="img/LOGO6.png" alt="Arquitectos Directores Responsables de Obra, Corresponsables y Peritos en Desarrollo Urbano del Distrito Federal, A.C. (ADOC)" class="assoc-logo">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Clientes (con animación) -->
+  <section id="clientes" class="bg-light py-5">
+    <div class="container">
+      <h2 class="section-title">Nuestros Clientes</h2>
+      <div class="row text-center">
+        <div class="col-md-2 reveal" style="--d: 0ms;"><img src="img/LogoCliente1.png" alt="Cliente 1" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 90ms;"><img src="img/LogoCliente2.png" alt="Cliente 2" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 180ms;"><img src="img/LogoCliente3.png" alt="Cliente 3" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 270ms;"><img src="img/LogoCliente4.png" alt="Cliente 4" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 360ms;"><img src="img/LogoCliente5.png" alt="Cliente 5" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 450ms;"><img src="img/LogoCliente6.png" alt="Cliente 6" class="client-logo"></div>
+      </div>
+      <div class="row text-center mt-3">
+        <div class="col-md-2 reveal" style="--d: 540ms;"><img src="img/LogoCliente7.png" alt="Cliente 7" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 630ms;"><img src="img/LogoCliente9.png" alt="Cliente 9" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 720ms;"><img src="img/LogoCliente10.png" alt="Cliente 10" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 810ms;"><img src="img/LogoCliente11.png" alt="Cliente 11" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 900ms;"><img src="img/LogoCliente12.png" alt="Cliente 12" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 990ms;"><img src="img/LogoCliente13.png" alt="Cliente 13" class="client-logo"></div>
+      </div>
+      <div class="row text-center mt-3">
+        <div class="col-md-2 reveal" style="--d: 1080ms;"><img src="img/LogoCliente14.png" alt="Cliente 14" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 1170ms;"><img src="img/LogoCliente15.png" alt="Cliente 15" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 1260ms;"><img src="img/LogoCliente16.png" alt="Cliente 16" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 1350ms;"><img src="img/LogoCliente17.png" alt="Cliente 17" class="client-logo"></div>
+        <div class="col-md-2 reveal" style="--d: 1440ms;"><img src="img/LogoCliente18.png" alt="Cliente 18" class="client-logo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section id="contacto" class="container py-5">
+    <h2 class="section-title">Contacto</h2>
+    <div class="row">
+      <div class="col-md-6">
+        <!-- FORMULARIO CON FORMSPREE (NO PHP) -->
+        <!-- REEMPLAZA TU_ENDPOINT por el que te da formspree.io -->
+        <form action="https://formspree.io/f/TU_ENDPOINT" method="POST">
+          <!-- asunto y redirección tras enviar -->
+          <input type="hidden" name="_subject" value="Nuevo mensaje desde la web - Grupo Dessvi">
+          <input type="hidden" name="_redirect" value="https://Rodo5820.github.io/grupodessvi-site/?enviado=1#contacto">
+          <!-- honeypot anti-spam -->
+          <input type="text" name="_gotcha" style="display:none">
+
+          <div class="mb-3">
+            <label>Nombre</label>
+            <input type="text" name="nombre" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label>Correo</label>
+            <!-- IMPORTANTE: name="email" para que Formspree use Reply-To -->
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label>Teléfono</label>
+            <input type="text" name="telefono" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label>Mensaje</label>
+            <textarea name="mensaje" rows="4" class="form-control" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Enviar</button>
+        </form>
+      </div>
+
+      <div class="col-md-6 contact-links">
+        <h5>Teléfonos:</h5>
+        <ul class="list-unstyled">
+          <li><a href="tel:+525558654889">55 5865 4889</a></li>
+          <li><a href="tel:+525558654873">55 5865 4873</a></li>
+          <li><a href="tel:+525558654771">55 5865 4771</a></li>
+        </ul>
+
+        <h5>Escríbenos:</h5>
+        <p><a href="mailto:contacto@grupodessvi.com">contacto@grupodessvi.com</a></p>
+
+        <h5>Dirección:</h5>
+        <p>Monte Cáucaso 26, Parque Residencial Coacalco, 55720 Ciudad de México, Méx.</p>
+
+        <div class="mt-3 social-icons">
+          <a href="https://www.facebook.com/GrupoDessvi/?locale=es_LA" target="_blank" rel="noopener"><i class="fab fa-facebook"></i></a>
+          <a href="https://wa.me/525519487752" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+        </div>
+
+        <div class="mt-3">
+          <iframe 
+            src="https://www.google.com/maps?q=Monte%20C%C3%A1ucaso%2026,%20Parque%20Residencial%20Coacalco,%2055720%20Ciudad%20de%20M%C3%A9xico,%20M%C3%A9x.&output=embed" 
+            width="100%" height="250" style="border:0;" allowfullscreen loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a
+    href="https://wa.me/525519487752?text=Hola%20Grupo%20Dessvi,%20me%20gustar%C3%ADa%20m%C3%A1s%20informaci%C3%B3n."
+    class="whatsapp-float"
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbenos por WhatsApp"
+    title="WhatsApp: +52 55 1948 7752">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+  </a>
+
+  <!-- Footer -->
+  <footer class="footer text-center">
+    <p>&copy; 2025 Dessvi Control de Calidad - Todos los derechos reservados</p>
+    <div class="social-icons mt-2">
+      <a href="https://www.facebook.com/GrupoDessvi/?locale=es_LA" target="_blank"><i class="fab fa-facebook"></i></a>
+      <a href="https://wa.me/525519487752" target="_blank"><i class="fab fa-whatsapp"></i></a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script animación asociaciones -->
+  <script>
+    (function () {
+      const items = document.querySelectorAll('#asociaciones .reveal');
+      if (!items.length) return;
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15 });
+
+        items.forEach((el) => io.observe(el));
+      } else {
+        // Fallback sin IO
+        items.forEach(el => el.classList.add('is-visible'));
+      }
+    })();
+  </script>
+
+  <!-- Script animación clientes -->
+  <script>
+    (function () {
+      const items = document.querySelectorAll('#clientes .reveal');
+      if (!items.length) return;
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        items.forEach((el) => io.observe(el));
+      } else {
+        // Fallback sin IO
+        items.forEach(el => el.classList.add('is-visible'));
+      }
+    })();
+  </script>
+
+  <!-- Alert de éxito cuando vuelve de Formspree -->
+  <script>
+    (function(){
+      if (new URLSearchParams(location.search).get('enviado') === '1') {
+        alert('✅ Mensaje enviado correctamente. ¡Gracias por contactarnos!');
+      }
+    })();
+  </script>
+</body>
+</html>
